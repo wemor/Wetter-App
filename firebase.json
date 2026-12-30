@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "wetter-app-wemo-v1",
     "public": ".",
     "ignore": [
       "firebase.json",
