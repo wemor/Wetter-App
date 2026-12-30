@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wetter-App</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="main-header glass">
+            <div class="header-item title-item">
+                <i data-lucide="cloud-sun"></i>
+                <span>Wetter Dashboard</span>
+            </div>
+            <div class="header-item search-item">
+                <div class="search-input-wrapper">
+                    <input type="text" id="city-input" placeholder="Ort suchen..." autocomplete="off">
+                    <button id="search-btn" title="Suchen">
+                        <i data-lucide="search"></i>
+                    </button>
+                    <button id="locate-btn" title="Mein Standort">
+                        <i data-lucide="map-pin"></i>
+                    </button>
+                    <button id="settings-btn" title="Einstellungen">
+                        <i data-lucide="settings"></i>
+                    </button>
+                    <div id="search-results" class="search-results-dropdown glass hidden"></div>
+                </div>
+            </div>
+            <div class="header-item">
+                <span class="label">Ort</span>
+                <span id="current-city" class="value">Luzern, CH</span>
+            </div>
+            <div class="header-item">
+                <span class="label">Koordinaten</span>
+                <span id="current-coords" class="value">-- , --</span>
+            </div>
+            <div class="header-item">
+                <span class="label">Datum</span>
+                <span id="current-date" class="value">--.--.----</span>
+            </div>
+        </header>
+
+        <!-- Middle Section: Report & Radar -->
+        <main class="dashboard-grid">
+            <section class="card glass report-bar">
+                <div class="report-content" id="weather-report">
+                    <div class="report-main">
+                        <div id="weather-icon-large"></div>
+                        <span id="main-temp">--°C</span>
+                        <p id="weather-desc">Abrufen...</p>
+                    </div>
+                    <div class="report-metrics">
+                        <div class="metric-item">
+                            <span class="m-label"><i data-lucide="wind"></i> Wind</span>
+                            <span id="wind-speed" class="m-value">-- km/h</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="m-label"><i data-lucide="droplets"></i> Luftfeuchte</span>
+                            <span id="humidity" class="m-value">-- %</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="m-label"><i data-lucide="sun"></i> UV-Index</span>
+                            <span id="uv-index" class="m-value">--</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="m-label"><i data-lucide="eye"></i> Sichtweite</span>
+                            <span id="visibility" class="m-value">-- km</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card glass radar-card">
+                <div class="card-header radar-header">
+                    <div class="radar-title-box">
+                        <h2>Wetter Radar</h2>
+                    </div>
+                    <div class="radar-controls-compact">
+                        <select id="layer-select" class="layer-select">
+                            <option value="radar">Radar (Niederschlag)</option>
+                            <option value="temp_new">Temperatur</option>
+                            <option value="wind_new">Windgeschwindigkeit</option>
+                            <option value="pressure_new">Luftdruck</option>
+                        </select>
+                        <button id="radar-play-btn" class="icon-btn-small" title="Animation starten/stoppen">
+                            <i data-lucide="pause"></i>
+                        </button>
+                        <input type="range" id="radar-slider" min="0" max="0" value="0" step="1">
+                        <span id="radar-time" class="radar-time-label">--:--</span>
+                    </div>
+                </div>
+                <div class="card-content radar-container">
+                    <div id="radar-map"></div>
+                    <div id="map-legend" class="map-legend hidden">
+                        <div class="legend-gradient"></div>
+                        <div class="legend-labels">
+                            <span id="legend-min">Min</span>
+                            <span id="legend-max">Max</span>
+                        </div>
+                        <div id="legend-title" class="legend-title">Niederschlag</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <section class="forecast-section glass">
+            <div class="section-header">
+                <h2>7-Tage Vorhersage</h2>
+            </div>
+            <div id="forecast-container" class="forecast-grid">
+                <!-- Forecast items will be injected here -->
+            </div>
+        </section>
+
+        <!-- Bottom Section: Charts -->
+        <footer class="charts-section glass">
+            <div class="section-header">
+                <h2>Historie & Trend (4 Wochen)</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Luftdruck (hPa)</h3>
+                    <canvas id="pressure-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Temperatur (°C)</h3>
+                    <canvas id="temp-chart"></canvas>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>Einstellungen</h2>
+                <button id="close-settings-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="owm-api-key">OpenWeatherMap API Key</label>
+                    <input type="text" id="owm-api-key" placeholder="Ihr API Key (optional)" autocomplete="off">
+                    <p class="help-text">Benötigt für Radar-Vorhersage (Experimentell)</p>
+                </div>
+                <button id="save-settings-btn" class="primary-btn">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Modular) via Import Map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+                "firebase/firestore": "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js"
+            }
+        }
+    </script>
+
+    <script type="module" src="script.js?v=1.3"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

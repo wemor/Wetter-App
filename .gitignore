@@ -1,0 +1,17 @@
+# Firebase & logs
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+.runtimeconfig.json
+
+# Secrets
+.env
+.env.*
+*firebase-adminsdk*.json
+*serviceAccount*.json
+
+# Python / OS
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
